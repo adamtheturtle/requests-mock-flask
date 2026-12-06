@@ -95,7 +95,7 @@ def _rule_methods(*, rule: werkzeug.routing.Rule) -> set[str]:
     return methods
 
 
-def _without_transfer_encoding(
+def _without_transfer_encoding(  # noqa: NTR001
     headers: Iterable[tuple[str, str]],
 ) -> list[tuple[str, str]]:
     """Return headers excluding ``Transfer-Encoding``."""
@@ -377,7 +377,7 @@ def add_flask_app_to_mock(
         """Side effect for respx."""
         return transport.handle_request(request=request)
 
-    def responses_callback(
+    def responses_callback(  # noqa: NTR001
         request: requests.PreparedRequest,
     ) -> tuple[int, HTTPHeaderDict, bytes]:
         """Callback for responses."""
@@ -399,7 +399,7 @@ def add_flask_app_to_mock(
             base_url_path=base_url_path,
         )
 
-    def httpretty_callback(
+    def httpretty_callback(  # noqa: NTR001
         request: httpretty.core.HTTPrettyRequest,
         uri: str,
         headers: _HTTPHeaders,
@@ -509,7 +509,7 @@ def _escape_url_literal(*, value: str) -> str:
     )
 
 
-def _responses_callback(
+def _responses_callback(  # noqa: NTR001
     request: requests.PreparedRequest,
     flask_app: flask.Flask,
     base_url_path: str,
@@ -559,7 +559,7 @@ def _responses_callback(
         )
 
 
-def _httpretty_callback(
+def _httpretty_callback(  # noqa: NTR001
     request: httpretty.core.HTTPrettyRequest,
     uri: str,
     headers: _HTTPHeaders,
