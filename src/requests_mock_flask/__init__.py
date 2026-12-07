@@ -589,14 +589,15 @@ def _responses_callback(
     flask_app: flask.Flask,
     base_url_path: str,
 ) -> _FlaskReply:
-    """Given a request to the flask app, send an equivalent request to an
-    in
-    memory fake of the flask app and return some key details of the
-    response.
+    """Replay the incoming request with Flask's in-memory test client.
 
-    :param request: The incoming request to pass onto the flask app.
-    :param flask_app: The Flask application to pass requests to.
-    :return: The flask app response.
+    Args:
+        request: The incoming request.
+        flask_app: The Flask application handling the request.
+        base_url_path: The URL path prefix under which the Flask app runs.
+
+    Returns:
+        _FlaskReply: The response details from the Flask app.
     """
     # We disable the test client's cookie jar so that the original ``Cookie``
     # header is forwarded to the Flask app untouched. This preserves duplicate
@@ -641,16 +642,17 @@ def _httpretty_callback(
     flask_app: flask.Flask,
     base_url_path: str,
 ) -> _FlaskReply:
-    """Given a request to the Flask app, send an equivalent request to an
-    in
-    memory fake of the Flask app and return some key details of the
-    response.
+    """Replay the incoming request with Flask's in-memory test client.
 
-    :param request: The incoming request to pass onto the flask app.
-    :param uri: The URI of the request.
-    :param headers: The headers of the request.
-    :param flask_app: The Flask application to pass requests to.
-    :return: The flask app response.
+    Args:
+        request: The incoming request.
+        uri: The URI of the request.
+        headers: The headers supplied by HTTPretty.
+        flask_app: The Flask application handling the request.
+        base_url_path: The URL path prefix under which the Flask app runs.
+
+    Returns:
+        _FlaskReply: The response details from the Flask app.
     """
     # We do this to satisfy linters.
     # The parameters are given to httpretty callbacks, but we do not use them.
@@ -701,16 +703,19 @@ def _requests_mock_callback(
     flask_app: flask.Flask,
     base_url_path: str,
 ) -> bytes:
-    """Given a request to the Flask app, send an equivalent request to an
-    in
-    memory fake of the Flask app and return some key details of the
-    response.
+    """Replay the incoming request with Flask's in-memory test client.
 
-    :param request: The incoming request to pass onto the flask app.
-    :param context: An object containing the collected known data about
-        this response.
-    :param flask_app: The Flask application to pass requests to.
-    :return: The flask app response.
+    Args:
+        request: The incoming request.
+        context: Response metadata to populate for requests-mock.
+        flask_app: The Flask application handling the request.
+        base_url_path: The URL path prefix under which the Flask app runs.
+
+    Returns:
+        bytes: The Flask response body.
+
+    Raises:
+        TypeError: If requests-mock supplies an invalid prepared request.
     """
     # We disable the test client's cookie jar so that the original ``Cookie``
     # header is forwarded to the Flask app untouched. This preserves duplicate
