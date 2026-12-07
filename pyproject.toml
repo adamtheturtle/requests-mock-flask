@@ -96,7 +96,7 @@ dev = [
     # ``sphinxcontrib-towncrier`` renders unreleased news fragments
     # as Markdown in docs/source/unreleased.md during Sphinx builds.
     "sphinxcontrib-towncrier==0.5.0a0",
-    "strict-kwargs==2026.12.7.post1",
+    "strict-kwargs==2026.12.7.post2",
     "sybil==10.2.0",
     "towncrier==26.9.0",
     "ty==1.0.0",
@@ -470,5 +470,6 @@ private_only = true
 per_file_enforcement."tests/**" = "all"
 
 [tool.strict_kwargs]
+require_keyword_only_dataclasses = true
 require_explicit_parameter_kinds = true
 definition_paths = [ "src" ]

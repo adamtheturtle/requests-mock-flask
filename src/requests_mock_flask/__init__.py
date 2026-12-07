@@ -195,7 +195,7 @@ def _host_rule_matches_base_url(
     return re.fullmatch(pattern=host_pattern, string=base_url_host) is not None
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class _FlaskReply:
     """A response received from the Flask test client."""
 
@@ -253,7 +253,7 @@ class _HTTPrettyRegistry(Protocol):
         ...
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True, kw_only=True)
 class _MockCallbacks:
     """Callbacks for each supported mock back end."""
 
