@@ -18,6 +18,7 @@ project = _pyproject_config.name
 author = _pyproject_config.author
 
 extensions = [
+    "sphinx.ext.coverage",
     "myst_parser",
     "sphinx_copybutton",
     "sphinx.ext.autodoc",
@@ -81,3 +82,5 @@ rst_prolog = f"""
 .. |github-owner| replace:: adamtheturtle
 .. |github-repository| replace:: requests-mock-flask
 """
+
+coverage_modules = ["requests_mock_flask"]
