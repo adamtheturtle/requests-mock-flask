@@ -96,6 +96,7 @@ def _rule_methods(*, rule: werkzeug.routing.Rule) -> set[str]:
 
 
 def _without_transfer_encoding(  # noqa: NTR001
+    *,
     headers: Iterable[tuple[str, str]],
 ) -> list[tuple[str, str]]:
     """Return headers excluding ``Transfer-Encoding``."""
@@ -122,6 +123,7 @@ def _has_headers(value: object, /) -> TypeGuard[Mapping[str, object]]:
 
 
 def _normalize_body(
+    *,
     body: object,
 ) -> str | bytes | None:
     """Convert streaming request bodies to bytes for the WSGI app."""
@@ -183,7 +185,7 @@ def _host_rule_matches_base_url(
     host_pattern = _rule_regex(
         rule=rule,
         pattern=domain,
-        escape_literal=lambda value: re.escape(
+        escape_literal=lambda value: re.escape(  # noqa: KW003
             pattern=_host_to_idna(host=value)
         ),
         group_converter=True,
@@ -209,6 +211,7 @@ class _MockCallbacks:
 
 
 def _register_mock(
+    *,
     mock_obj: object,
     method: str,
     url: re.Pattern[str],
@@ -466,14 +469,14 @@ def _escape_base_url(*, value: str, mock_obj: object) -> str:
         return re.escape(
             pattern=re.sub(
                 pattern=r"%[0-9a-fA-F]{2}",
-                repl=lambda match: match.group().upper(),
+                repl=lambda match: match.group().upper(),  # noqa: KW003
                 string=value,
             )
         )
     return _escape_url_literal(value=value)
 
 
-def _rule_to_path_regex(rule: werkzeug.routing.Rule) -> str:
+def _rule_to_path_regex(*, rule: werkzeug.routing.Rule) -> str:
     """Return a regex that matches the path part of a Flask routing
     rule.
     """
@@ -485,7 +488,7 @@ def _rule_to_path_regex(rule: werkzeug.routing.Rule) -> str:
     return _rule_regex(
         rule=rule,
         pattern=path,
-        escape_literal=lambda value: _escape_url_literal(
+        escape_literal=lambda value: _escape_url_literal(  # noqa: KW003
             value=quote(string=value, safe="/")
         ),
         group_converter=False,
@@ -510,6 +513,7 @@ def _escape_url_literal(*, value: str) -> str:
 
 
 def _responses_callback(  # noqa: NTR001
+    *,
     request: requests.PreparedRequest,
     flask_app: flask.Flask,
     base_url_path: str,
@@ -560,6 +564,7 @@ def _responses_callback(  # noqa: NTR001
 
 
 def _httpretty_callback(  # noqa: NTR001
+    *,
     request: httpretty.core.HTTPrettyRequest,
     uri: str,
     headers: _HTTPHeaders,
@@ -621,6 +626,7 @@ def _httpretty_callback(  # noqa: NTR001
 
 
 def _requests_mock_callback(
+    *,
     request: requests_mock.Request,
     context: requests_mock.Context,
     flask_app: flask.Flask,
