@@ -82,3 +82,5 @@ rst_prolog = f"""
 .. |github-owner| replace:: adamtheturtle
 .. |github-repository| replace:: requests-mock-flask
 """
+
+coverage_modules = ["requests_mock_flask"]
