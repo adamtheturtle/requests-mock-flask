@@ -10,6 +10,7 @@ from typing import (
     TYPE_CHECKING,
     Protocol,
     TypeGuard,
+    override,
     runtime_checkable,
 )
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
@@ -31,6 +32,7 @@ if TYPE_CHECKING:
 
     import flask
     import requests
+    from urllib3.response import HTTPResponse
 
     type _HTTPHeaders = Mapping[str, bool | int | str | None]
 
@@ -95,16 +97,16 @@ def _rule_methods(*, rule: werkzeug.routing.Rule) -> set[str]:
     return methods
 
 
-def _without_transfer_encoding(  # noqa: NTR001
+def _without_transfer_encoding(
     *,
     headers: Iterable[tuple[str, str]],
-) -> list[tuple[str, str]]:
+) -> HTTPHeaderDict:
     """Return headers excluding ``Transfer-Encoding``."""
-    return [
-        (key, value)
-        for key, value in headers
-        if key.lower() != "transfer-encoding"
-    ]
+    result = HTTPHeaderDict()
+    for key, value in headers:
+        if key.lower() != "transfer-encoding":
+            result.add(key=key, val=value)
+    return result
 
 
 def _is_iterable(value: object, /) -> TypeGuard[Iterable[object]]:
@@ -194,19 +196,75 @@ def _host_rule_matches_base_url(
 
 
 @dataclasses.dataclass(frozen=True)
+class _FlaskReply:
+    """A response received from the Flask test client."""
+
+    status: int
+    headers: HTTPHeaderDict
+    body: bytes
+
+
+class _FlaskResponsesRoute(responses.Response):
+    """Serve a fresh Flask response for each intercepted request."""
+
+    def __init__(
+        self,
+        *,
+        method: str,
+        url: re.Pattern[str],
+        handler: Callable[[requests.PreparedRequest], _FlaskReply],
+    ) -> None:
+        """Bind a URL pattern to the Flask request handler."""
+        super().__init__(method=method, url=url)
+        self._handler = handler
+
+    @override
+    def get_response(self, request: requests.PreparedRequest) -> HTTPResponse:
+        """Convert the Flask reply with the standard responses adapter."""
+        reply = self._handler(request)
+        return responses.Response(
+            method=self.method,
+            url=self.url,
+            status=reply.status,
+            headers=reply.headers,
+            body=reply.body,
+            content_type="",
+        ).get_response(request=request)
+
+
+@runtime_checkable
+class _HTTPrettyRegistry(Protocol):
+    """The HTTPretty interface for registering a callable response
+    body.
+    """
+
+    def register_uri(
+        self,
+        *,
+        method: str,
+        uri: re.Pattern[str],
+        body: Callable[
+            [httpretty.core.HTTPrettyRequest, str, _HTTPHeaders],
+            list[int | HTTPHeaderDict | bytes],
+        ],
+        forcing_headers: Mapping[str, None],
+    ) -> None:
+        """Register a Flask-backed response for a method and URI."""
+        ...
+
+
+@dataclasses.dataclass(frozen=True)
 class _MockCallbacks:
     """Callbacks for each supported mock back end."""
 
-    responses: Callable[
-        [requests.PreparedRequest], tuple[int, HTTPHeaderDict, bytes]
-    ]
+    responses: Callable[[requests.PreparedRequest], _FlaskReply]
     requests_mock: Callable[
         [requests_mock.Request, requests_mock.Context], bytes
     ]
     respx: Callable[[httpx.Request], httpx.Response]
     httpretty: Callable[
         [httpretty.core.HTTPrettyRequest, str, _HTTPHeaders],
-        tuple[int, HTTPHeaderDict, bytes],
+        list[int | HTTPHeaderDict | bytes],
     ]
 
 
@@ -226,11 +284,12 @@ def _register_mock(
             not isinstance(mock_obj, ModuleType)
             or mock_obj.__name__ == "responses"
         ):
-            _ = mock_obj.add_callback(
-                method=method,
-                url=url,
-                callback=callbacks.responses,
-                content_type=None,
+            _ = mock_obj.add(
+                _FlaskResponsesRoute(
+                    method=method,
+                    url=url,
+                    handler=callbacks.responses,
+                )
             )
         case requests_mock.Mocker() | requests_mock.Adapter():
             _ = mock_obj.register_uri(
@@ -243,12 +302,17 @@ def _register_mock(
                 method=method,
                 url__regex=url.pattern,
             ).mock(side_effect=callbacks.respx)
-        case ModuleType() if mock_obj.__name__ == "httpretty":
-            httpretty.register_uri(
+        case _HTTPrettyRegistry() if (
+            isinstance(mock_obj, ModuleType)
+            and mock_obj.__name__ == "httpretty"
+        ):
+            # Flask supplies the response content type.
+            forcing_headers: dict[str, None] = {"Content-Type": None}
+            mock_obj.register_uri(
                 method=method,
                 uri=url,
                 body=callbacks.httpretty,
-                forcing_headers={"Content-Type": None},
+                forcing_headers=forcing_headers,
             )
         case _:
             if isinstance(mock_obj, ModuleType):
@@ -383,10 +447,10 @@ def add_flask_app_to_mock(
         """Side effect for respx."""
         return transport.handle_request(request=request)
 
-    def responses_callback(  # noqa: NTR001
+    def responses_callback(
         request: requests.PreparedRequest,
         /,
-    ) -> tuple[int, HTTPHeaderDict, bytes]:
+    ) -> _FlaskReply:
         """Callback for responses."""
         return _responses_callback(
             request=request,
@@ -407,20 +471,21 @@ def add_flask_app_to_mock(
             base_url_path=base_url_path,
         )
 
-    def httpretty_callback(  # noqa: NTR001
+    def httpretty_callback(
         request: httpretty.core.HTTPrettyRequest,
         uri: str,
         headers: _HTTPHeaders,
         /,
-    ) -> tuple[int, HTTPHeaderDict, bytes]:
-        """Callback for HTTPretty."""
-        return _httpretty_callback(
+    ) -> list[int | HTTPHeaderDict | bytes]:
+        """Build the list expected by HTTPretty's callable body API."""
+        reply = _httpretty_callback(
             request=request,
             uri=uri,
             headers=headers,
             flask_app=flask_app,
             base_url_path=base_url_path,
         )
+        return [reply.status, reply.headers, reply.body]
 
     callbacks = _MockCallbacks(
         responses=responses_callback,
@@ -518,12 +583,12 @@ def _escape_url_literal(*, value: str) -> str:
     )
 
 
-def _responses_callback(  # noqa: NTR001
+def _responses_callback(
     *,
     request: requests.PreparedRequest,
     flask_app: flask.Flask,
     base_url_path: str,
-) -> tuple[int, HTTPHeaderDict, bytes]:
+) -> _FlaskReply:
     """Given a request to the flask app, send an equivalent request to an
     in
     memory fake of the flask app and return some key details of the
@@ -531,8 +596,7 @@ def _responses_callback(  # noqa: NTR001
 
     :param request: The incoming request to pass onto the flask app.
     :param flask_app: The Flask application to pass requests to.
-    :return: A tuple of status code, response headers and response data
-        from the flask app.
+    :return: The flask app response.
     """
     # We disable the test client's cookie jar so that the original ``Cookie``
     # header is forwarded to the Flask app untouched. This preserves duplicate
@@ -557,26 +621,26 @@ def _responses_callback(  # noqa: NTR001
         base_url=base_url,
         method=str(object=request.method),
         data=_normalize_body(body=request.body),
-        headers=headers_dict,
+        headers=headers_dict.items(),
         environ_overrides=environ_overrides,
     )
 
     with test_client.open(environ_builder.get_request()) as response:
-        return (
-            response.status_code,
-            HTTPHeaderDict(headers=response.headers),
-            response.data,
+        return _FlaskReply(
+            status=response.status_code,
+            headers=HTTPHeaderDict(headers=response.headers),
+            body=response.data,
         )
 
 
-def _httpretty_callback(  # noqa: NTR001
+def _httpretty_callback(
     *,
     request: httpretty.core.HTTPrettyRequest,
     uri: str,
     headers: _HTTPHeaders,
     flask_app: flask.Flask,
     base_url_path: str,
-) -> tuple[int, HTTPHeaderDict, bytes]:
+) -> _FlaskReply:
     """Given a request to the Flask app, send an equivalent request to an
     in
     memory fake of the Flask app and return some key details of the
@@ -586,8 +650,7 @@ def _httpretty_callback(  # noqa: NTR001
     :param uri: The URI of the request.
     :param headers: The headers of the request.
     :param flask_app: The Flask application to pass requests to.
-    :return: A tuple of status code, response headers and response data
-        from the flask app.
+    :return: The flask app response.
     """
     # We do this to satisfy linters.
     # The parameters are given to httpretty callbacks, but we do not use them.
@@ -624,10 +687,10 @@ def _httpretty_callback(  # noqa: NTR001
             _, _, reason_phrase = response.status.partition(" ")
             statuses[response.status_code] = reason_phrase
 
-        return (
-            response.status_code,
-            HTTPHeaderDict(headers=response.headers),
-            response.data,
+        return _FlaskReply(
+            status=response.status_code,
+            headers=HTTPHeaderDict(headers=response.headers),
+            body=response.data,
         )
 
 
@@ -647,8 +710,7 @@ def _requests_mock_callback(
     :param context: An object containing the collected known data about
         this response.
     :param flask_app: The Flask application to pass requests to.
-    :return: A tuple of status code, response headers and response data
-        from the flask app.
+    :return: The flask app response.
     """
     # We disable the test client's cookie jar so that the original ``Cookie``
     # header is forwarded to the Flask app untouched. This preserves duplicate
@@ -688,7 +750,7 @@ def _requests_mock_callback(
         path=_path_or_root(path=request_path),
         base_url=base_url,
         method=method,
-        headers=_without_transfer_encoding(headers=request_headers),
+        headers=_without_transfer_encoding(headers=request_headers).items(),
         data=_normalize_body(body=body),
         environ_overrides=environ_overrides,
     )
