@@ -195,6 +195,8 @@ def _host_rule_matches_base_url(
 
 @dataclasses.dataclass(frozen=True)
 class _FlaskReply:
+    """A response received from the Flask test client."""
+
     status: int
     headers: HTTPHeaderDict
     body: bytes
@@ -210,11 +212,13 @@ class _FlaskResponsesRoute(responses.Response):
         url: re.Pattern[str],
         handler: Callable[[requests.PreparedRequest], _FlaskReply],
     ) -> None:
+        """Bind a URL pattern to the Flask request handler."""
         super().__init__(method=method, url=url)
         self._handler = handler
 
     @override
     def get_response(self, request: requests.PreparedRequest) -> HTTPResponse:
+        """Convert the Flask reply with the standard responses adapter."""
         reply = self._handler(request)
         return responses.Response(
             method=self.method,
