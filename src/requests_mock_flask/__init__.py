@@ -232,7 +232,9 @@ class _FlaskResponsesRoute(responses.Response):
 
 @runtime_checkable
 class _HTTPrettyRegistry(Protocol):
-    """The HTTPretty interface for registering a callable response body."""
+    """The HTTPretty interface for registering a callable response
+    body.
+    """
 
     def register_uri(
         self,
