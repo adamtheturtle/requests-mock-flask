@@ -597,7 +597,7 @@ def _responses_callback(
         base_url_path: The URL path prefix under which the Flask app runs.
 
     Returns:
-        _FlaskReply: The response details from the Flask app.
+        The response details from the Flask app.
     """
     # We disable the test client's cookie jar so that the original ``Cookie``
     # header is forwarded to the Flask app untouched. This preserves duplicate
@@ -652,7 +652,7 @@ def _httpretty_callback(
         base_url_path: The URL path prefix under which the Flask app runs.
 
     Returns:
-        _FlaskReply: The response details from the Flask app.
+        The response details from the Flask app.
     """
     # We do this to satisfy linters.
     # The parameters are given to httpretty callbacks, but we do not use them.
@@ -712,7 +712,7 @@ def _requests_mock_callback(
         base_url_path: The URL path prefix under which the Flask app runs.
 
     Returns:
-        bytes: The Flask response body.
+        The Flask response body.
 
     Raises:
         TypeError: If requests-mock supplies an invalid prepared request.
