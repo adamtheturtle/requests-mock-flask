@@ -98,6 +98,7 @@ def _rule_methods(*, rule: werkzeug.routing.Rule) -> set[str]:
 
 
 def _without_transfer_encoding(
+    *,
     headers: Iterable[tuple[str, str]],
 ) -> HTTPHeaderDict:
     """Return headers excluding ``Transfer-Encoding``."""
@@ -124,6 +125,7 @@ def _has_headers(value: object, /) -> TypeGuard[Mapping[str, object]]:
 
 
 def _normalize_body(
+    *,
     body: object,
 ) -> str | bytes | None:
     """Convert streaming request bodies to bytes for the WSGI app."""
@@ -185,7 +187,7 @@ def _host_rule_matches_base_url(
     host_pattern = _rule_regex(
         rule=rule,
         pattern=domain,
-        escape_literal=lambda value: re.escape(
+        escape_literal=lambda value, /: re.escape(
             pattern=_host_to_idna(host=value)
         ),
         group_converter=True,
@@ -267,6 +269,7 @@ class _MockCallbacks:
 
 
 def _register_mock(
+    *,
     mock_obj: object,
     method: str,
     url: re.Pattern[str],
@@ -384,6 +387,7 @@ def _normalize_base_url_host_to_idna(*, base_url: str) -> str:
 
 
 def add_flask_app_to_mock(
+    *,
     mock_obj: object,
     flask_app: flask.Flask,
     base_url: str,
@@ -413,6 +417,7 @@ def add_flask_app_to_mock(
     def respx_wsgi_app(
         environ: dict[str, object],
         start_response: StartResponse,
+        /,
     ) -> Iterable[bytes]:
         """Normalize HTTPX's Unicode path to the WSGI latin-1
         convention.
@@ -437,12 +442,14 @@ def add_flask_app_to_mock(
 
     def respx_side_effect(
         request: httpx.Request,
+        /,
     ) -> httpx.Response:
         """Side effect for respx."""
         return transport.handle_request(request=request)
 
     def responses_callback(
         request: requests.PreparedRequest,
+        /,
     ) -> _FlaskReply:
         """Callback for responses."""
         return _responses_callback(
@@ -454,6 +461,7 @@ def add_flask_app_to_mock(
     def requests_mock_callback(
         request: requests_mock.Request,
         context: requests_mock.Context,
+        /,
     ) -> bytes:
         """Callback for requests_mock."""
         return _requests_mock_callback(
@@ -467,6 +475,7 @@ def add_flask_app_to_mock(
         request: httpretty.core.HTTPrettyRequest,
         uri: str,
         headers: _HTTPHeaders,
+        /,
     ) -> list[int | HTTPHeaderDict | bytes]:
         """Build the list expected by HTTPretty's callable body API."""
         reply = _httpretty_callback(
@@ -531,14 +540,14 @@ def _escape_base_url(*, value: str, mock_obj: object) -> str:
         return re.escape(
             pattern=re.sub(
                 pattern=r"%[0-9a-fA-F]{2}",
-                repl=lambda match: match.group().upper(),
+                repl=lambda match, /: match.group().upper(),
                 string=value,
             )
         )
     return _escape_url_literal(value=value)
 
 
-def _rule_to_path_regex(rule: werkzeug.routing.Rule) -> str:
+def _rule_to_path_regex(*, rule: werkzeug.routing.Rule) -> str:
     """Return a regex that matches the path part of a Flask routing
     rule.
     """
@@ -550,7 +559,7 @@ def _rule_to_path_regex(rule: werkzeug.routing.Rule) -> str:
     return _rule_regex(
         rule=rule,
         pattern=path,
-        escape_literal=lambda value: _escape_url_literal(
+        escape_literal=lambda value, /: _escape_url_literal(
             value=quote(string=value, safe="/")
         ),
         group_converter=False,
@@ -560,7 +569,7 @@ def _rule_to_path_regex(rule: werkzeug.routing.Rule) -> str:
 def _escape_url_literal(*, value: str) -> str:
     """Escape a URL literal while treating percent-escape hex case equally."""
 
-    def _escape_percent(match: re.Match[str]) -> str:
+    def _escape_percent(match: re.Match[str], /) -> str:
         """Match each hexadecimal digit in either case."""
         return "%" + "".join(
             f"[{digit.lower()}{digit.upper()}]" if digit.isalpha() else digit
@@ -575,6 +584,7 @@ def _escape_url_literal(*, value: str) -> str:
 
 
 def _responses_callback(
+    *,
     request: requests.PreparedRequest,
     flask_app: flask.Flask,
     base_url_path: str,
@@ -624,6 +634,7 @@ def _responses_callback(
 
 
 def _httpretty_callback(
+    *,
     request: httpretty.core.HTTPrettyRequest,
     uri: str,
     headers: _HTTPHeaders,
@@ -684,6 +695,7 @@ def _httpretty_callback(
 
 
 def _requests_mock_callback(
+    *,
     request: requests_mock.Request,
     context: requests_mock.Context,
     flask_app: flask.Flask,
