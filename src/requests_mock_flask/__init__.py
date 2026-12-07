@@ -185,7 +185,7 @@ def _host_rule_matches_base_url(
     host_pattern = _rule_regex(
         rule=rule,
         pattern=domain,
-        escape_literal=lambda value: re.escape(  # noqa: KW003
+        escape_literal=lambda value, /: re.escape(
             pattern=_host_to_idna(host=value)
         ),
         group_converter=True,
@@ -323,6 +323,7 @@ def _normalize_base_url_host_to_idna(*, base_url: str) -> str:
 
 
 def add_flask_app_to_mock(
+    *,
     mock_obj: object,
     flask_app: flask.Flask,
     base_url: str,
@@ -352,6 +353,7 @@ def add_flask_app_to_mock(
     def respx_wsgi_app(
         environ: dict[str, object],
         start_response: StartResponse,
+        /,
     ) -> Iterable[bytes]:
         """Normalize HTTPX's Unicode path to the WSGI latin-1
         convention.
@@ -376,12 +378,14 @@ def add_flask_app_to_mock(
 
     def respx_side_effect(
         request: httpx.Request,
+        /,
     ) -> httpx.Response:
         """Side effect for respx."""
         return transport.handle_request(request=request)
 
     def responses_callback(  # noqa: NTR001
         request: requests.PreparedRequest,
+        /,
     ) -> tuple[int, HTTPHeaderDict, bytes]:
         """Callback for responses."""
         return _responses_callback(
@@ -393,6 +397,7 @@ def add_flask_app_to_mock(
     def requests_mock_callback(
         request: requests_mock.Request,
         context: requests_mock.Context,
+        /,
     ) -> bytes:
         """Callback for requests_mock."""
         return _requests_mock_callback(
@@ -406,6 +411,7 @@ def add_flask_app_to_mock(
         request: httpretty.core.HTTPrettyRequest,
         uri: str,
         headers: _HTTPHeaders,
+        /,
     ) -> tuple[int, HTTPHeaderDict, bytes]:
         """Callback for HTTPretty."""
         return _httpretty_callback(
@@ -469,7 +475,7 @@ def _escape_base_url(*, value: str, mock_obj: object) -> str:
         return re.escape(
             pattern=re.sub(
                 pattern=r"%[0-9a-fA-F]{2}",
-                repl=lambda match: match.group().upper(),  # noqa: KW003
+                repl=lambda match, /: match.group().upper(),
                 string=value,
             )
         )
@@ -488,7 +494,7 @@ def _rule_to_path_regex(*, rule: werkzeug.routing.Rule) -> str:
     return _rule_regex(
         rule=rule,
         pattern=path,
-        escape_literal=lambda value: _escape_url_literal(  # noqa: KW003
+        escape_literal=lambda value, /: _escape_url_literal(
             value=quote(string=value, safe="/")
         ),
         group_converter=False,
@@ -498,7 +504,7 @@ def _rule_to_path_regex(*, rule: werkzeug.routing.Rule) -> str:
 def _escape_url_literal(*, value: str) -> str:
     """Escape a URL literal while treating percent-escape hex case equally."""
 
-    def _escape_percent(match: re.Match[str]) -> str:
+    def _escape_percent(match: re.Match[str], /) -> str:
         """Match each hexadecimal digit in either case."""
         return "%" + "".join(
             f"[{digit.lower()}{digit.upper()}]" if digit.isalpha() else digit

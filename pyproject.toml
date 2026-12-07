@@ -164,7 +164,7 @@ lint.per-file-ignores."tests/**/test_*.py" = [
 lint.unfixable = [
     "ERA001",
 ]
-lint.external = [ "KW003", "NOD", "NTR" ]
+lint.external = [ "NOD", "NTR" ]
 lint.flake8-tidy-imports.banned-api."operator.attrgetter".msg = "operator.attrgetter is banned: use a lambda instead."
 lint.flake8-tidy-imports.banned-api."typing.cast".msg = """\
     typing.cast is banned: use explicit type narrowing or a typed variable instead.\
@@ -462,15 +462,3 @@ whitelines = 1
 [tool.no_defaults]
 private_only = true
 per_file_enforcement."tests/**" = "all"
-
-[tool.strict_kwargs]
-# Existing callable contracts retained during the KW003 rollout.
-ignore_definitions = [
-    "src.requests_mock_flask._escape_url_literal._escape_percent",
-    "src.requests_mock_flask.add_flask_app_to_mock",
-    "src.requests_mock_flask.add_flask_app_to_mock.httpretty_callback",
-    "src.requests_mock_flask.add_flask_app_to_mock.requests_mock_callback",
-    "src.requests_mock_flask.add_flask_app_to_mock.responses_callback",
-    "src.requests_mock_flask.add_flask_app_to_mock.respx_side_effect",
-    "src.requests_mock_flask.add_flask_app_to_mock.respx_wsgi_app",
-]
