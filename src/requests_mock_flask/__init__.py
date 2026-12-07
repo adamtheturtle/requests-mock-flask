@@ -24,7 +24,6 @@ import respx
 import werkzeug
 import werkzeug.routing
 from urllib3 import HTTPHeaderDict
-from urllib3.response import HTTPResponse
 from werkzeug.routing.rules import parse_converter_args
 
 if TYPE_CHECKING:
@@ -33,6 +32,7 @@ if TYPE_CHECKING:
 
     import flask
     import requests
+    from urllib3.response import HTTPResponse
 
     type _HTTPHeaders = Mapping[str, bool | int | str | None]
 
