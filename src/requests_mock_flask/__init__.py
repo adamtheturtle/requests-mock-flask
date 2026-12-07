@@ -230,6 +230,25 @@ class _FlaskResponsesRoute(responses.Response):
         ).get_response(request=request)
 
 
+@runtime_checkable
+class _HTTPrettyRegistry(Protocol):
+    """The HTTPretty interface for registering a callable response body."""
+
+    def register_uri(
+        self,
+        *,
+        method: str,
+        uri: re.Pattern[str],
+        body: Callable[
+            [httpretty.core.HTTPrettyRequest, str, _HTTPHeaders],
+            list[int | HTTPHeaderDict | bytes],
+        ],
+        forcing_headers: Mapping[str, None],
+    ) -> None:
+        """Register a Flask-backed response for a method and URI."""
+        ...
+
+
 @dataclasses.dataclass(frozen=True)
 class _MockCallbacks:
     """Callbacks for each supported mock back end."""
@@ -241,7 +260,7 @@ class _MockCallbacks:
     respx: Callable[[httpx.Request], httpx.Response]
     httpretty: Callable[
         [httpretty.core.HTTPrettyRequest, str, _HTTPHeaders],
-        Iterable[int | HTTPHeaderDict | bytes],
+        list[int | HTTPHeaderDict | bytes],
     ]
 
 
@@ -278,7 +297,10 @@ def _register_mock(
                 method=method,
                 url__regex=url.pattern,
             ).mock(side_effect=callbacks.respx)
-        case ModuleType() if mock_obj.__name__ == "httpretty":
+        case _HTTPrettyRegistry() if (
+            isinstance(mock_obj, ModuleType)
+            and mock_obj.__name__ == "httpretty"
+        ):
             mock_obj.register_uri(
                 method=method,
                 uri=url,
