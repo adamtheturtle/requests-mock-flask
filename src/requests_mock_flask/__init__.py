@@ -301,11 +301,13 @@ def _register_mock(
             isinstance(mock_obj, ModuleType)
             and mock_obj.__name__ == "httpretty"
         ):
+            # Flask supplies the response content type.
+            forcing_headers: dict[str, None] = {"Content-Type": None}
             mock_obj.register_uri(
                 method=method,
                 uri=url,
                 body=callbacks.httpretty,
-                forcing_headers={"Content-Type": None},
+                forcing_headers=forcing_headers,
             )
         case _:
             if isinstance(mock_obj, ModuleType):
