@@ -130,7 +130,7 @@ _MOCK_CTX_MARKER_NO_HTTPRETTY = pytest.mark.parametrize(
 )
 
 
-def _get_mock_obj(mock_obj: _MockCtxManagerYieldType) -> _MockObjType:
+def _get_mock_obj(*, mock_obj: _MockCtxManagerYieldType) -> _MockObjType:
     """Get the mock object, handling the None yield from httpretty."""
     return httpretty if mock_obj is None else mock_obj
 
@@ -197,7 +197,7 @@ def _do_post(
 
 
 @_MOCK_CTX_MARKER
-def test_simple_route(mock_ctx: _MockCtxType) -> None:
+def test_simple_route(*, mock_ctx: _MockCtxType) -> None:
     """A simple GET route works."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -277,6 +277,7 @@ def test_rule_without_methods() -> None:
     ],
 )
 def test_base_url_path_prefix(
+    *,
     mock_ctx: _MockCtxType,
     base_url: str,
 ) -> None:
@@ -309,6 +310,7 @@ def test_base_url_path_prefix(
 
 @_MOCK_CTX_MARKER_NO_HTTPRETTY
 def test_base_url_path_prefix_does_not_register_route_at_origin(
+    *,
     mock_ctx: _MockCtxType,
 ) -> None:
     """A prefixed route is not also registered at the URL origin."""
@@ -470,7 +472,7 @@ _REPEATED_HEADERS_MOCK_CTX_MARKER = pytest.mark.parametrize(
 
 
 @_REPEATED_HEADERS_MOCK_CTX_MARKER
-def test_repeated_response_headers(mock_ctx: _MockCtxType) -> None:
+def test_repeated_response_headers(*, mock_ctx: _MockCtxType) -> None:
     """Repeated response headers are preserved, not collapsed to one value."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -531,6 +533,7 @@ def fixture_nonstandard_httpretty_status() -> Iterator[int]:
 
 
 def test_httpretty_nonstandard_status_code(
+    *,
     nonstandard_httpretty_status: int,
 ) -> None:
     """HTTPretty forwards a nonstandard Flask status without crashing."""
@@ -562,7 +565,7 @@ def test_httpretty_nonstandard_status_code(
 
 
 @_MOCK_CTX_MARKER
-def test_binary_response(mock_ctx: _MockCtxType) -> None:
+def test_binary_response(*, mock_ctx: _MockCtxType) -> None:
     """A binary response body is preserved byte-for-byte."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -618,6 +621,7 @@ def test_binary_response(mock_ctx: _MockCtxType) -> None:
     ],
 )
 def test_idna_normalization_accepts_non_host_url_components(
+    *,
     base_url: str,
 ) -> None:
     """IDNA normalization accepts credentials, ports, and URLs without
@@ -632,7 +636,7 @@ def test_idna_normalization_accepts_non_host_url_components(
 
 
 @_MOCK_CTX_MARKER
-def test_uppercase_base_url_host(mock_ctx: _MockCtxType) -> None:
+def test_uppercase_base_url_host(*, mock_ctx: _MockCtxType) -> None:
     """A ``base_url`` with an uppercase host is matched case-insensitively."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -665,7 +669,7 @@ def test_uppercase_base_url_host(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_headers(mock_ctx: _MockCtxType) -> None:
+def test_headers(*, mock_ctx: _MockCtxType) -> None:
     """Request headers are sent."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -712,7 +716,7 @@ def test_headers(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_route_with_json(mock_ctx: _MockCtxType) -> None:
+def test_route_with_json(*, mock_ctx: _MockCtxType) -> None:
     """A route that returns JSON data works."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -754,7 +758,7 @@ def test_route_with_json(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_custom_reason_phrase(mock_ctx: _MockCtxType) -> None:
+def test_custom_reason_phrase(*, mock_ctx: _MockCtxType) -> None:
     """A custom HTTP reason phrase is preserved where the back end allows
     it.
 
@@ -822,12 +826,15 @@ def test_custom_reason_phrase(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_route_with_variable_no_type_given(mock_ctx: _MockCtxType) -> None:
+def test_route_with_variable_no_type_given(*, mock_ctx: _MockCtxType) -> None:
     """A route with a variable works."""
     app = Flask(import_name=__name__, static_folder=None)
 
     @app.route(rule="/<my_variable>")
-    def _(my_variable: str) -> str:
+    def _(
+        *,
+        my_variable: str,
+    ) -> str:
         """Return a simple message which includes the route variable."""
         return "Hello: " + my_variable
 
@@ -864,12 +871,15 @@ def test_route_with_variable_no_type_given(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_route_with_string_variable(mock_ctx: _MockCtxType) -> None:
+def test_route_with_string_variable(*, mock_ctx: _MockCtxType) -> None:
     """A route with a string variable works."""
     app = Flask(import_name=__name__, static_folder=None)
 
     @app.route(rule="/<string:my_variable>")
-    def _(my_variable: str) -> str:
+    def _(
+        *,
+        my_variable: str,
+    ) -> str:
         """Return a simple message which includes the route variable."""
         return "Hello: " + my_variable
 
@@ -906,12 +916,15 @@ def test_route_with_string_variable(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_route_with_int_variable(mock_ctx: _MockCtxType) -> None:
+def test_route_with_int_variable(*, mock_ctx: _MockCtxType) -> None:
     """A route with an int variable works."""
     app = Flask(import_name=__name__, static_folder=None)
 
     @app.route(rule="/<int:my_variable>")
-    def _(my_variable: int) -> str:
+    def _(
+        *,
+        my_variable: int,
+    ) -> str:
         """Return a simple message which includes the route variable."""
         return f"Hello: {my_variable + 5}"
 
@@ -948,12 +961,15 @@ def test_route_with_int_variable(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_route_with_float_variable(mock_ctx: _MockCtxType) -> None:
+def test_route_with_float_variable(*, mock_ctx: _MockCtxType) -> None:
     """A route with a float variable works."""
     app = Flask(import_name=__name__, static_folder=None)
 
     @app.route(rule="/<float:my_variable>")
-    def _(my_variable: float) -> str:
+    def _(
+        *,
+        my_variable: float,
+    ) -> str:
         """Return a simple message which includes the route variable."""
         return f"Hello: {my_variable + 5}"
 
@@ -990,12 +1006,17 @@ def test_route_with_float_variable(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_route_with_path_variable_with_slash(mock_ctx: _MockCtxType) -> None:
+def test_route_with_path_variable_with_slash(
+    *, mock_ctx: _MockCtxType
+) -> None:
     """A route with a path variable works."""
     app = Flask(import_name=__name__, static_folder=None)
 
     @app.route(rule="/<path:my_variable>")
-    def _(my_variable: str) -> str:
+    def _(
+        *,
+        my_variable: str,
+    ) -> str:
         """Return a simple message which includes the route variable."""
         return "Hello: " + my_variable
 
@@ -1033,6 +1054,7 @@ def test_route_with_path_variable_with_slash(mock_ctx: _MockCtxType) -> None:
 
 @_MOCK_CTX_MARKER
 def test_route_with_custom_nonisolating_converter(
+    *,
     mock_ctx: _MockCtxType,
 ) -> None:
     """A custom non-isolating converter can span path segments."""
@@ -1048,7 +1070,10 @@ def test_route_with_custom_nonisolating_converter(
     app.url_map.converters["everything"] = _EverythingConverter
 
     @app.route(rule="/files/<everything:value>")
-    def _(value: str) -> str:
+    def _(
+        *,
+        value: str,
+    ) -> str:
         """Return the converted value."""
         return value
 
@@ -1071,12 +1096,15 @@ def test_route_with_custom_nonisolating_converter(
 
 
 @_MOCK_CTX_MARKER
-def test_route_with_uuid_variable(mock_ctx: _MockCtxType) -> None:
+def test_route_with_uuid_variable(*, mock_ctx: _MockCtxType) -> None:
     """A route with a uuid variable works."""
     app = Flask(import_name=__name__, static_folder=None)
 
     @app.route(rule="/<uuid:my_variable>")
-    def _(my_variable: uuid.UUID) -> str:
+    def _(
+        *,
+        my_variable: uuid.UUID,
+    ) -> str:
         """Return a simple message which includes the route variables."""
         return "Hello: " + my_variable.hex
 
@@ -1114,12 +1142,15 @@ def test_route_with_uuid_variable(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_nested_path(mock_ctx: _MockCtxType) -> None:
+def test_nested_path(*, mock_ctx: _MockCtxType) -> None:
     """A route with a variable nested in a path works."""
     app = Flask(import_name=__name__, static_folder=None)
 
     @app.route(rule="/users/<int:my_variable>/posts")
-    def _(my_variable: int) -> str:
+    def _(
+        *,
+        my_variable: int,
+    ) -> str:
         """Return a simple message which includes the route variable."""
         return f"Posts for: {my_variable}"
 
@@ -1156,12 +1187,16 @@ def test_nested_path(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_route_with_multiple_variables(mock_ctx: _MockCtxType) -> None:
+def test_route_with_multiple_variables(*, mock_ctx: _MockCtxType) -> None:
     """A route with multiple variables works."""
     app = Flask(import_name=__name__, static_folder=None)
 
     @app.route(rule="/users/<string:my_org>/<string:my_user>/posts")
-    def _(my_org: str, my_user: str) -> str:
+    def _(
+        *,
+        my_org: str,
+        my_user: str,
+    ) -> str:
         """Return a simple message which includes the route variables."""
         return "Posts for: " + my_org + "/" + my_user
 
@@ -1199,6 +1234,7 @@ def test_route_with_multiple_variables(mock_ctx: _MockCtxType) -> None:
 
 @_MOCK_CTX_MARKER
 def test_route_with_custom_converter_quoted_gt(
+    *,
     mock_ctx: _MockCtxType,
 ) -> None:
     """A route with a custom converter argument containing a quoted ``>``
@@ -1213,11 +1249,7 @@ def test_route_with_custom_converter_quoted_gt(
     class _RegexConverter(BaseConverter):
         """A converter which matches a given regular expression."""
 
-        def __init__(
-            self,
-            url_map: Map,
-            pattern: str,
-        ) -> None:
+        def __init__(self, url_map: Map, pattern: str, /) -> None:
             """Store the given pattern as the converter's regex."""
             super().__init__(map=url_map)
             self.regex = pattern
@@ -1225,7 +1257,10 @@ def test_route_with_custom_converter_quoted_gt(
     app.url_map.converters["regex"] = _RegexConverter
 
     @app.route(rule='/items/<regex("[^>]+"):my_variable>')
-    def _(my_variable: str) -> str:
+    def _(
+        *,
+        my_variable: str,
+    ) -> str:
         """Return a simple message which includes the route variable."""
         return "Hello: " + my_variable
 
@@ -1262,7 +1297,7 @@ def test_route_with_custom_converter_quoted_gt(
 
 
 @_MOCK_CTX_MARKER
-def test_post_verb(mock_ctx: _MockCtxType) -> None:
+def test_post_verb(*, mock_ctx: _MockCtxType) -> None:
     """A route with the POST verb works."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -1361,7 +1396,7 @@ def test_incorrect_content_length(
 
 
 @_MOCK_CTX_MARKER
-def test_multiple_http_verbs(mock_ctx: _MockCtxType) -> None:
+def test_multiple_http_verbs(*, mock_ctx: _MockCtxType) -> None:
     """A route with multiple verbs works."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -1417,7 +1452,7 @@ def test_multiple_http_verbs(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER_NO_HTTPRETTY
-def test_wrong_type_given(mock_ctx: _MockCtxType) -> None:
+def test_wrong_type_given(*, mock_ctx: _MockCtxType) -> None:
     """A URL which violates a converter constraint is not intercepted.
 
     Flask routing does not match ``/a`` against ``/<int:my_variable>``, so the
@@ -1427,7 +1462,10 @@ def test_wrong_type_given(mock_ctx: _MockCtxType) -> None:
     app = Flask(import_name=__name__, static_folder=None)
 
     @app.route(rule="/<int:my_variable>")
-    def _(my_variable: int) -> str:
+    def _(
+        *,
+        my_variable: int,
+    ) -> str:
         """Return a simple message which includes the route variable."""
         return f"Hello: {my_variable}"
 
@@ -1469,7 +1507,7 @@ def test_wrong_type_given(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_405_no_such_method(mock_ctx: _MockCtxType) -> None:
+def test_405_no_such_method(*, mock_ctx: _MockCtxType) -> None:
     """A route with the wrong method given works."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -1513,7 +1551,7 @@ def test_405_no_such_method(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_request_needs_content_type(mock_ctx: _MockCtxType) -> None:
+def test_request_needs_content_type(*, mock_ctx: _MockCtxType) -> None:
     """Routes which require a content type are supported."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -1556,7 +1594,7 @@ def test_request_needs_content_type(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_request_needs_data(mock_ctx: _MockCtxType) -> None:
+def test_request_needs_data(*, mock_ctx: _MockCtxType) -> None:
     """Routes which require data are supported."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -1605,7 +1643,7 @@ def test_request_needs_data(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_iterable_streaming_request_body(mock_ctx: _MockCtxType) -> None:
+def test_iterable_streaming_request_body(*, mock_ctx: _MockCtxType) -> None:
     """Iterable (chunked/streaming) request bodies do not crash the
     callback.
 
@@ -1667,6 +1705,7 @@ def test_iterable_streaming_request_body(mock_ctx: _MockCtxType) -> None:
     ],
 )
 def test_prepared_request_body(
+    *,
     body: BytesIO | bytearray | memoryview | Iterator[str | bytes],
 ) -> None:
     """A file-like, buffer, or iterable body is delivered to Flask."""
@@ -1706,7 +1745,7 @@ def test_prepared_request_body(
     ],
 )
 def test_requests_mock_rejects_invalid_body(
-    data: object, message: str
+    *, data: object, message: str
 ) -> None:
     """Reject invalid bodies while forwarding a request to Flask."""
     app = Flask(import_name=__name__, static_folder=None)
@@ -1747,6 +1786,7 @@ def test_requests_mock_rejects_missing_headers() -> None:
 
 @_MOCK_CTX_MARKER
 def test_multiple_functions_same_path_different_type(
+    *,
     mock_ctx: _MockCtxType,
 ) -> None:
     """
@@ -1756,7 +1796,7 @@ def test_multiple_functions_same_path_different_type(
     """
     app = Flask(import_name=__name__, static_folder=None)
 
-    def show_type(variable: float | str) -> str:
+    def show_type(*, variable: float | str) -> str:
         """Return a string which includes the type of the variable."""
         return f"{variable}, {type(variable)}"
 
@@ -1797,7 +1837,7 @@ def test_multiple_functions_same_path_different_type(
 
 
 @_MOCK_CTX_MARKER
-def test_query_string(mock_ctx: _MockCtxType) -> None:
+def test_query_string(*, mock_ctx: _MockCtxType) -> None:
     """Query strings work."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -1843,7 +1883,7 @@ def test_query_string(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_cookies(mock_ctx: _MockCtxType) -> None:
+def test_cookies(*, mock_ctx: _MockCtxType) -> None:
     """Cookies work."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -1908,7 +1948,7 @@ def test_cookies(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_duplicate_cookies(mock_ctx: _MockCtxType) -> None:
+def test_duplicate_cookies(*, mock_ctx: _MockCtxType) -> None:
     """Duplicate cookies with the same name are preserved."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -1951,6 +1991,7 @@ def test_duplicate_cookies(mock_ctx: _MockCtxType) -> None:
 
 @_MOCK_CTX_MARKER
 def test_cookie_name_rejected_by_simplecookie(
+    *,
     mock_ctx: _MockCtxType,
 ) -> None:
     """A cookie name rejected by ``SimpleCookie`` is forwarded."""
@@ -1990,7 +2031,7 @@ def test_cookie_name_rejected_by_simplecookie(
 
 
 @_MOCK_CTX_MARKER
-def test_valueless_cookie_token(mock_ctx: _MockCtxType) -> None:
+def test_valueless_cookie_token(*, mock_ctx: _MockCtxType) -> None:
     """A valueless cookie token is forwarded without changing its
     header.
     """
@@ -2033,7 +2074,7 @@ def test_valueless_cookie_token(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_no_content_type(mock_ctx: _MockCtxType) -> None:
+def test_no_content_type(*, mock_ctx: _MockCtxType) -> None:
     """It is possible to get a response without a content type."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -2077,7 +2118,9 @@ def test_no_content_type(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_overlapping_routes_multiple_requests(mock_ctx: _MockCtxType) -> None:
+def test_overlapping_routes_multiple_requests(
+    *, mock_ctx: _MockCtxType
+) -> None:
     """
     A route with overlap to another route works across multiple
     requests.
@@ -2088,7 +2131,7 @@ def test_overlapping_routes_multiple_requests(mock_ctx: _MockCtxType) -> None:
         """Return a simple message."""
         return "Hello: World"
 
-    def with_variable(my_variable: str) -> str:
+    def with_variable(*, my_variable: str) -> str:
         """Return a simple message which includes the route variable."""
         return "Hello: " + my_variable
 
@@ -2163,7 +2206,9 @@ def test_overlapping_routes_multiple_requests(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_multiple_variables_no_extra_segments(mock_ctx: _MockCtxType) -> None:
+def test_multiple_variables_no_extra_segments(
+    *, mock_ctx: _MockCtxType
+) -> None:
     """
     A route with multiple variables should not match URLs with extra
     segments.
@@ -2171,7 +2216,11 @@ def test_multiple_variables_no_extra_segments(mock_ctx: _MockCtxType) -> None:
     app = Flask(import_name=__name__, static_folder=None)
 
     @app.route(rule="/users/<string:my_org>/<string:my_user>/posts")
-    def _(my_org: str, my_user: str) -> str:
+    def _(
+        *,
+        my_org: str,
+        my_user: str,
+    ) -> str:
         """Return a simple message which includes the route variables."""
         return "Posts for: " + my_org + "/" + my_user
 
@@ -2202,6 +2251,7 @@ def test_multiple_variables_no_extra_segments(mock_ctx: _MockCtxType) -> None:
 
 @_MOCK_CTX_MARKER_NO_HTTPRETTY
 def test_multiple_variables_rejects_extra_segments(
+    *,
     mock_ctx: _MockCtxType,
 ) -> None:
     """
@@ -2211,7 +2261,11 @@ def test_multiple_variables_rejects_extra_segments(
     app = Flask(import_name=__name__, static_folder=None)
 
     @app.route(rule="/users/<string:my_org>/<string:my_user>/posts")
-    def _(my_org: str, my_user: str) -> str:
+    def _(
+        *,
+        my_org: str,
+        my_user: str,
+    ) -> str:
         """Return a simple message which includes the route variables."""
         return "Posts for: " + my_org + "/" + my_user
 
@@ -2247,7 +2301,9 @@ def test_multiple_variables_rejects_extra_segments(
 
 
 @_MOCK_CTX_MARKER
-def test_route_matches_optional_query_string(mock_ctx: _MockCtxType) -> None:
+def test_route_matches_optional_query_string(
+    *, mock_ctx: _MockCtxType
+) -> None:
     """
     A route such as ``/api`` matches its exact path both with and
     without a
@@ -2288,7 +2344,7 @@ def test_route_matches_optional_query_string(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER_NO_HTTPRETTY
-def test_route_does_not_match_path_prefix(mock_ctx: _MockCtxType) -> None:
+def test_route_does_not_match_path_prefix(*, mock_ctx: _MockCtxType) -> None:
     """
     A route such as ``/api`` does not intercept unrelated paths which
     share
@@ -2334,6 +2390,7 @@ def test_route_does_not_match_path_prefix(mock_ctx: _MockCtxType) -> None:
 
 @_MOCK_CTX_MARKER_NO_HTTPRETTY
 def test_string_variable_rejects_extra_segments(
+    *,
     mock_ctx: _MockCtxType,
 ) -> None:
     """
@@ -2343,7 +2400,10 @@ def test_string_variable_rejects_extra_segments(
     app = Flask(import_name=__name__, static_folder=None)
 
     @app.route(rule="/<string:my_variable>")
-    def _(my_variable: str) -> str:
+    def _(
+        *,
+        my_variable: str,
+    ) -> str:
         """Return the matched path variable."""
         return my_variable
 
@@ -2385,6 +2445,7 @@ def test_string_variable_rejects_extra_segments(
 
 @_MOCK_CTX_MARKER_NO_HTTPRETTY
 def test_literal_url_components_are_escaped(
+    *,
     mock_ctx: _MockCtxType,
 ) -> None:
     """Regex meta-characters in literal URL components stay literal."""
@@ -2479,7 +2540,7 @@ def test_unknown_mock_object() -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_preserve_host_and_scheme(mock_ctx: _MockCtxType) -> None:
+def test_preserve_host_and_scheme(*, mock_ctx: _MockCtxType) -> None:
     """The intercepted request host and scheme reach the Flask app."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -2520,7 +2581,7 @@ def test_preserve_host_and_scheme(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_call_on_close_runs(mock_ctx: _MockCtxType) -> None:
+def test_call_on_close_runs(*, mock_ctx: _MockCtxType) -> None:
     """Response close callbacks run after the forwarded response is
     consumed.
     """
@@ -2553,7 +2614,7 @@ def test_call_on_close_runs(mock_ctx: _MockCtxType) -> None:
 
 
 @_MOCK_CTX_MARKER
-def test_missing_trailing_slash_redirect(mock_ctx: _MockCtxType) -> None:
+def test_missing_trailing_slash_redirect(*, mock_ctx: _MockCtxType) -> None:
     """A missing trailing slash is forwarded for Flask to redirect."""
     app = Flask(import_name=__name__, static_folder=None)
 
@@ -2623,15 +2684,18 @@ def test_host_matching_rule_treats_dots_as_literals() -> None:
     ],
 )
 def test_host_matching_rule_respects_converter(
-    base_url: str,
     *,
+    base_url: str,
     should_register: bool,
 ) -> None:
     """Dynamic host rules use their routing converter constraints."""
     app = Flask(import_name=__name__, host_matching=True, static_folder=None)
 
     @app.route(rule="/", host="<int:tenant>.example.com")
-    def _(tenant: int) -> str:
+    def _(
+        *,
+        tenant: int,
+    ) -> str:
         """Return the converted tenant."""
         return f"{tenant}"
 
@@ -2653,6 +2717,7 @@ def test_host_matching_rule_respects_converter(
 
 @_MOCK_CTX_MARKER
 def test_host_matching_rule_not_registered_for_other_host(
+    *,
     mock_ctx: _MockCtxType,
 ) -> None:
     """A host-constrained rule is skipped for a different base URL
@@ -2684,6 +2749,7 @@ def test_host_matching_rule_not_registered_for_other_host(
 
 @_MOCK_CTX_MARKER
 def test_host_matching_rule_registered_for_matching_host(
+    *,
     mock_ctx: _MockCtxType,
 ) -> None:
     """A host-constrained rule is registered for a matching base URL
@@ -2718,6 +2784,7 @@ def test_host_matching_rule_registered_for_matching_host(
 )
 @_MOCK_CTX_MARKER
 def test_internationalized_base_url(
+    *,
     mock_ctx: _MockCtxType,
     base_url: str,
 ) -> None:
@@ -2775,6 +2842,7 @@ def test_internationalized_host_rule_is_registered() -> None:
 )
 @_MOCK_CTX_MARKER
 def test_percent_encoded_route(
+    *,
     mock_ctx: _MockCtxType,
     route: str,
     url_path: str,
