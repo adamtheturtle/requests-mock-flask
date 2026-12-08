@@ -35,7 +35,7 @@ def test_context_manager() -> None:
 
 
 @respx.mock(assert_all_called=False)
-def test_decorator(respx_mock: respx.MockRouter) -> None:
+def test_decorator(*, respx_mock: respx.MockRouter) -> None:
     """
     It is possible to use the helper with a ``respx``
     decorator.

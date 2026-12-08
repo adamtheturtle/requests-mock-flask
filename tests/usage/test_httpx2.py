@@ -40,7 +40,7 @@ def test_context_manager() -> None:
 
 
 @pytest.mark.httpx2(assert_all_called=False)
-def test_fixture(httpx2_mock: respx.MockRouter) -> None:
+def test_fixture(*, httpx2_mock: respx.MockRouter) -> None:
     """
     It is possible to use the helper with the ``pytest-httpx2``
     fixture, configured with its marker.
