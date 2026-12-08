@@ -484,3 +484,10 @@ per_file_enforcement."tests/**" = "all"
 [tool.strict_kwargs]
 select = [ "ALL" ]
 definition_paths = [ "src" ]
+
+[tool.fixit]
+disable = [ "fixit.rules" ]
+enable = [
+    "fixit.rules:NoNamedTuple",
+    "fixit.rules.extra:ExplicitFrozenDataclass",
+]
