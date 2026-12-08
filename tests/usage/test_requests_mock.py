@@ -40,7 +40,7 @@ def test_context_manager() -> None:
     assert response.text == "Hello, World!"
 
 
-def test_fixture(requests_mock: req_mock.Mocker) -> None:
+def test_fixture(*, requests_mock: req_mock.Mocker) -> None:
     """
     It is possible to use the helper with a ``requests_mock``
     fixture.
