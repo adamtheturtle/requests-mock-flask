@@ -13,6 +13,7 @@ repo = "meta"
 hooks = [
   {
     id = "check-useless-excludes", groups = ["lint-pre-commit"],
+    priority = 10,
     stages = ["pre-commit"]
   }
 ]
@@ -23,55 +24,68 @@ rev = "v6.0.0"
 hooks = [
   {
     id = "check-added-large-files", groups = ["lint-pre-commit"],
+    priority = 30,
     stages = ["pre-commit"]
   },
   {
     id = "check-case-conflict", groups = ["lint-pre-commit"],
+    priority = 40,
     stages = ["pre-commit"]
   },
   {
     id = "check-executables-have-shebangs", groups = ["lint-pre-commit"],
+    priority = 60,
     stages = ["pre-commit"]
   },
   {
     id = "check-merge-conflict", groups = ["lint-pre-commit"],
+    priority = 20,
     stages = ["pre-commit"]
   },
   {
     id = "check-shebang-scripts-are-executable", groups = ["lint-pre-commit"],
+    priority = 70,
     stages = ["pre-commit"]
   },
   {
     id = "check-symlinks", groups = ["lint-pre-commit"],
+    priority = 50,
     stages = ["pre-commit"]
   },
   {
     id = "check-json", groups = ["lint-pre-commit"],
+    priority = 90,
     stages = ["pre-commit"]
   },
   {
     id = "check-toml", groups = ["lint-pre-commit"],
+    priority = 91,
     stages = ["pre-commit"]
   },
   {
     id = "check-vcs-permalinks", groups = ["lint-pre-commit"],
+    priority = 80,
     stages = ["pre-commit"]
   },
   {
     id = "check-yaml", groups = ["lint-pre-commit"],
+    priority = 92,
     stages = ["pre-commit"]
   },
   {
     id = "end-of-file-fixer", groups = ["lint-pre-commit"],
+    priority = 100,
     stages = ["pre-commit"]
   },
   {
     id = "file-contents-sorter", groups = ["lint-pre-commit"],
+    priority = 110,
     files = { glob = "**/spelling_private_dict.txt" },
     stages = ["pre-commit"]
   },
   {
     id = "trailing-whitespace", groups = ["lint-pre-commit"],
+    priority = 120,
     stages = ["pre-commit"]
   }
 ]
@@ -82,18 +96,22 @@ rev = "v1.10.0"
 hooks = [
   {
     id = "rst-directive-colons", groups = ["lint-pre-commit"],
+    priority = 410,
     stages = ["pre-commit"]
   },
   {
     id = "rst-inline-touching-normal", groups = ["lint-pre-commit"],
+    priority = 420,
     stages = ["pre-commit"]
   },
   {
     id = "text-unicode-replacement-char", groups = ["lint-pre-commit"],
+    priority = 430,
     stages = ["pre-commit"]
   },
   {
     id = "rst-backticks", groups = ["lint-pre-commit"],
+    priority = 440,
     stages = ["pre-commit"]
   }
 ]
@@ -103,6 +121,7 @@ repo = "local"
 hooks = [
   {
     id = "patch-linter", groups = ["lint-pre-commit"],
+    priority = 510,
     name = "Check tests for patching",
     entry = "patch-linter",
     language = "python",
@@ -113,6 +132,7 @@ hooks = [
   },
   {
     id = "actionlint", groups = ["lint-pre-commit"],
+    priority = 500,
     name = "actionlint",
     entry = "uv run --group=dev actionlint",
     language = "python",
@@ -123,6 +143,7 @@ hooks = [
   },
   {
     id = "pydocstringformatter", groups = ["lint-pre-commit"],
+    priority = 150,
     name = "pydocstringformatter",
     entry = "uv run --group=dev pydocstringformatter",
     language = "python",
@@ -132,6 +153,7 @@ hooks = [
   },
   {
     id = "shellcheck", groups = ["lint-pre-commit"],
+    priority = 500,
     name = "shellcheck",
     entry = "uv run --group=dev shellcheck --shell=bash",
     language = "python",
@@ -141,6 +163,7 @@ hooks = [
   },
   {
     id = "shellcheck-docs", groups = ["lint-pre-commit"],
+    priority = 540,
     name = "shellcheck-docs",
     entry = 'uv run --group=dev doccmd --no-write-to-file --example-workers 0 --language=shell --language=console --command="shellcheck --shell=bash"',
     language = "python",
@@ -153,6 +176,7 @@ hooks = [
   },
   {
     id = "shfmt", groups = ["lint-pre-commit"],
+    priority = 130,
     name = "shfmt",
     entry = "uv run --group=dev shfmt --write --space-redirects --indent=4",
     language = "python",
@@ -162,6 +186,7 @@ hooks = [
   },
   {
     id = "shfmt-docs", groups = ["lint-pre-commit"],
+    priority = 140,
     name = "shfmt-docs",
     entry = 'uv run --group=dev doccmd --language=shell --language=console --skip-marker=shfmt --no-pad-file --command="shfmt --write --space-redirects --indent=4"',
     language = "python",
@@ -174,6 +199,7 @@ hooks = [
   },
   {
     id = "mypy", groups = ["lint-pre-push"],
+    priority = 520,
     name = "mypy",
     stages = ["pre-push"],
     entry = "uv run --group=dev -m mypy",
@@ -187,6 +213,7 @@ hooks = [
   },
   {
     id = "mypy-docs", groups = ["lint-pre-push"],
+    priority = 543,
     name = "mypy-docs",
     stages = ["pre-push"],
     entry = 'uv run --group=dev doccmd --no-write-to-file --language=python --command="mypy"',
@@ -198,6 +225,7 @@ hooks = [
   },
   {
     id = "check-manifest", groups = ["lint-pre-push"],
+    priority = 565,
     name = "check-manifest",
     stages = ["pre-push"],
     entry = "uv run --group=dev -m check_manifest",
@@ -207,6 +235,7 @@ hooks = [
   },
   {
     id = "pyright", groups = ["lint-pre-push"],
+    priority = 520,
     name = "pyright",
     stages = ["pre-push"],
     entry = "uv run --group=dev -m pyright .",
@@ -220,6 +249,7 @@ hooks = [
   },
   {
     id = "pyright-docs", groups = ["lint-pre-push"],
+    priority = 544,
     name = "pyright-docs",
     stages = ["pre-push"],
     entry = 'uv run --group=dev doccmd --no-write-to-file --example-workers 0 --language=python --command="pyright"',
@@ -231,6 +261,7 @@ hooks = [
   },
   {
     id = "pyright-verifytypes", groups = ["lint-pre-push"],
+    priority = 530,
     name = "pyright-verifytypes",
     stages = ["pre-push"],
     entry = "uv run --group=dev -m pyright --ignoreexternal --verifytypes requests_mock_flask",
@@ -241,6 +272,7 @@ hooks = [
   },
   {
     id = "ty", groups = ["lint-pre-push"],
+    priority = 520,
     name = "ty",
     stages = ["pre-push"],
     entry = "uv run --group=dev ty check",
@@ -254,6 +286,7 @@ hooks = [
   },
   {
     id = "ty-docs", groups = ["lint-pre-push"],
+    priority = 546,
     name = "ty-docs",
     stages = ["pre-push"],
     entry = 'uv run --group=dev doccmd --no-write-to-file --example-workers 0 --language=python --command="ty check"',
@@ -266,6 +299,7 @@ hooks = [
   },
   {
     id = "pyrefly", groups = ["lint-pre-push"],
+    priority = 520,
     name = "pyrefly",
     stages = ["pre-push"],
     entry = "uv run --group=dev pyrefly check",
@@ -279,6 +313,7 @@ hooks = [
   },
   {
     id = "pyrefly-coverage", groups = ["lint-pre-push"],
+    priority = 525,
     name = "pyrefly coverage",
     stages = ["pre-push"],
     entry = "uv run --group=dev pyrefly coverage check --strict --fail-under 100",
@@ -292,6 +327,7 @@ hooks = [
   },
   {
     id = "pyrefly-docs", groups = ["lint-pre-push"],
+    priority = 545,
     name = "pyrefly-docs",
     stages = ["pre-push"],
     entry = 'uv run --group=dev doccmd --no-write-to-file --example-workers 0 --language=python --command="pyrefly check --config pyproject.toml"',
@@ -304,6 +340,7 @@ hooks = [
   },
   {
     id = "vulture", groups = ["lint-pre-commit"],
+    priority = 510,
     name = "vulture",
     entry = "uv run --group=dev -m vulture .",
     language = "python",
@@ -314,6 +351,7 @@ hooks = [
   },
   {
     id = "vulture-docs", groups = ["lint-pre-commit"],
+    priority = 541,
     name = "vulture docs",
     entry = 'uv run --group=dev doccmd --no-write-to-file --example-workers 0 --language=python --command="vulture --exclude .venv"',
     language = "python",
@@ -324,6 +362,7 @@ hooks = [
   },
   {
     id = "pyroma", groups = ["lint-pre-commit"],
+    priority = 560,
     name = "pyroma",
     entry = "uv run --group=dev -m pyroma --min 10 .",
     language = "python",
@@ -334,6 +373,7 @@ hooks = [
   },
   {
     id = "deptry", groups = ["lint-pre-commit"],
+    priority = 510,
     name = "deptry",
     entry = "uv run --group=dev -m deptry src/",
     language = "python",
@@ -343,6 +383,7 @@ hooks = [
   },
   {
     id = "pylint", groups = ["lint-manual"],
+    priority = 520,
     name = "pylint",
     entry = "uv run --group=dev -m pylint *.py src/ tests/ docs/",
     language = "python",
@@ -352,6 +393,7 @@ hooks = [
   },
   {
     id = "pylint-docs", groups = ["lint-manual"],
+    priority = 547,
     name = "pylint-docs",
     entry = 'uv run --group=dev doccmd --no-write-to-file --example-workers 0 --language=python --command="pylint"',
     language = "python",
@@ -363,6 +405,7 @@ hooks = [
   },
   {
     id = "format-dedent", groups = ["lint-pre-commit"],
+    priority = 159,
     name = "Format multiline strings with dedent",
     entry = "uv run --isolated --python 3.14 --only-group format-dedent format-dedent --add-dedent --write --keyword-argument --line-length 79",
     language = "python",
@@ -373,6 +416,7 @@ hooks = [
   },
   {
     id = "ruff-check-fix", groups = ["lint-pre-commit"],
+    priority = 160,
     name = "Ruff check fix",
     entry = "uv run --group=dev -m ruff check --fix",
     language = "python",
@@ -382,6 +426,7 @@ hooks = [
   },
   {
     id = "ruff-check-fix-docs", groups = ["lint-pre-commit"],
+    priority = 170,
     name = "Ruff check fix docs",
     entry = 'uv run --group=dev doccmd --language=python --command="ruff check --fix"',
     language = "python",
@@ -394,6 +439,7 @@ hooks = [
   },
   {
     id = "ruff-format-fix", groups = ["lint-pre-commit"],
+    priority = 180,
     name = "Ruff format",
     entry = "uv run --group=dev -m ruff format",
     language = "python",
@@ -403,6 +449,7 @@ hooks = [
   },
   {
     id = "ruff-format-fix-docs", groups = ["lint-pre-commit"],
+    priority = 190,
     name = "Ruff format docs",
     entry = 'uv run --group=dev doccmd --language=python --no-pad-file --command="ruff format"',
     language = "python",
@@ -415,6 +462,7 @@ hooks = [
   },
   {
     id = "strict-kwargs-fix", groups = ["lint-pre-commit"],
+    priority = 195,
     name = "strict-kwargs",
     entry = "uv run --group=dev strict-kwargs check --diff",
     language = "python",
@@ -425,6 +473,7 @@ hooks = [
   },
   {
     id = "no-defaults", groups = ["lint-pre-commit"],
+    priority = 510,
     name = "no-defaults",
     entry = "uv run --group=dev no-defaults",
     language = "python",
@@ -435,6 +484,7 @@ hooks = [
   },
   {
     id = "vale-sync", groups = ["lint-pre-commit"],
+    priority = 225,
     name = "vale sync",
     entry = "uv run --group=dev vale sync",
     language = "python",
@@ -445,6 +495,7 @@ hooks = [
   },
   {
     id = "snapper", groups = ["lint-pre-commit"],
+    priority = 220,
     name = "snapper",
     entry = "uv run --group=dev snapper --native --max-width 0 --in-place",
     language = "python",
@@ -458,6 +509,7 @@ hooks = [
   },
   {
     id = "vale", groups = ["lint-pre-commit"],
+    priority = 500,
     name = "vale",
     entry = "uv run --group=dev vale",
     language = "python",
@@ -471,6 +523,7 @@ hooks = [
   },
   {
     id = "doc8", groups = ["lint-pre-commit"],
+    priority = 500,
     name = "doc8",
     entry = "uv run --group=dev -m doc8",
     language = "python",
@@ -480,6 +533,7 @@ hooks = [
   },
   {
     id = "interrogate", groups = ["lint-pre-commit"],
+    priority = 510,
     name = "interrogate",
     entry = "uv run --group=dev -m interrogate",
     language = "python",
@@ -489,6 +543,7 @@ hooks = [
   },
   {
     id = "interrogate-docs", groups = ["lint-pre-commit"],
+    priority = 542,
     name = "interrogate docs",
     entry = 'uv run --group=dev doccmd --no-write-to-file --example-workers 0 --language=python --command="interrogate"',
     language = "python",
@@ -501,6 +556,7 @@ hooks = [
   },
   {
     id = "pyproject-fmt-fix", groups = ["lint-pre-commit"],
+    priority = 200,
     name = "pyproject-fmt",
     entry = "uv run --group=dev pyproject-fmt",
     language = "python",
@@ -511,6 +567,7 @@ hooks = [
   },
   {
     id = "linkcheck", groups = ["lint-manual"],
+    priority = 610,
     name = "linkcheck",
     entry = "uv run --group=dev sphinx-build -M linkcheck docs/source docs/build -W",
     language = "python",
@@ -521,6 +578,7 @@ hooks = [
   },
   {
     id = "spelling", groups = ["lint-manual"],
+    priority = 611,
     name = "spelling",
     entry = "uv run --group=dev sphinx-build -M spelling docs/source docs/build -W",
     language = "python",
@@ -531,6 +589,7 @@ hooks = [
   },
   {
     id = "docs", groups = ["lint-manual"],
+    priority = 612,
     name = "Build Documentation",
     entry = "uv run --group=dev sphinx-build -M html docs/source docs/build -W",
     language = "python",
@@ -540,6 +599,7 @@ hooks = [
   },
   {
     id = "yamlfix", groups = ["lint-pre-commit"],
+    priority = 210,
     name = "pyproject-fmt",
     entry = "uv run --group=dev yamlfix",
     language = "python",
@@ -549,6 +609,7 @@ hooks = [
   },
   {
     id = "zizmor", groups = ["lint-pre-commit"],
+    priority = 500,
     name = "zizmor",
     entry = "uv run --group=dev zizmor --strict-collection .github",
     language = "python",
@@ -559,6 +620,7 @@ hooks = [
   },
   {
     id = "sphinx-lint", groups = ["lint-pre-commit"],
+    priority = 500,
     name = "sphinx-lint",
     entry = "uv run --group=dev sphinx-lint --enable=all --disable=line-too-long",
     language = "python",
@@ -573,6 +635,7 @@ repo = "local"
 hooks = [
   {
     id = "no-tuple-returns", groups = ["lint-pre-commit"],
+    priority = 510,
     name = "no-tuple-returns",
     entry = "uv run --group=dev no-tuple-returns",
     language = "python",
@@ -589,6 +652,7 @@ repo = "local"
 hooks = [
   {
     id = "pydoclint", groups = ["lint-pre-commit"],
+    priority = 510,
     name = "Check Python docstrings",
     entry = "uv run --group=dev pydoclint src conftest.py docs tests",
     language = "python",
@@ -599,6 +663,7 @@ hooks = [
   },
   {
     id = "sphinx-coverage",
+    priority = 614,
     name = "Report Sphinx Python API coverage",
     entry = "uv run --group=dev sphinx-build -M coverage docs/source docs/build -d docs/build/.doctrees-coverage",
     language = "python",
@@ -614,6 +679,7 @@ repo = "local"
 hooks = [
   {
     id = "fixit", groups = ["lint-pre-commit"],
+    priority = 510,
     name = "Check Python code with Fixit",
     entry = "uv run --project .github/fixit --locked --isolated fixit lint src conftest.py docs tests",
     language = "python",
