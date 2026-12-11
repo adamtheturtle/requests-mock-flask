@@ -162,4 +162,4 @@ See the `full documentation <https://adamtheturtle.github.io/requests-mock-flask
    :target: https://github.com/adamtheturtle/requests-mock-flask/actions
 .. |PyPI| image:: https://badge.fury.io/py/requests-mock-flask.svg
    :target: https://badge.fury.io/py/requests-mock-flask
-.. |minimum-python-version| replace:: 3.12
+.. |minimum-python-version| replace:: 3.13
