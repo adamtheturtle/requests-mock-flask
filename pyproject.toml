@@ -78,7 +78,7 @@ dev = [
     "pytest==9.2.0",
     "pytest-beartype==0.3.0",
     "pytest-cov==7.1.0",
-    "pytest-fail-on-skip==2026.12.16",
+    "pytest-fail-on-skip==2026.12.16.1",
     "pytest-httpx2==1.0.0",
     "requests==2.34.2",
     "ruff==0.17.7",
@@ -433,7 +433,6 @@ addopts = [ "-p", "pytest_httpx2" ]
 # https://github.com/beartype/beartype/issues/477
 beartype_test_fixtures = true
 beartype_tests = true
-fail_on_skip = [ "." ]
 log_cli = true
 xfail_strict = true
 
