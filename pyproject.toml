@@ -101,7 +101,7 @@ dev = [
     "strict-kwargs==2026.12.12",
     "sybil==10.2.0",
     "towncrier==26.9.0",
-    "ty==1.4.0",
+    "ty==1.5.0",
     "types-httpretty==1.1.4.20261122",
     "types-requests==2.33.0.20261030",
     "vale==3.31.0.0",
